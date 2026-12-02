@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Green Charter Safaris — Private Air Safaris across East Africa</title>
+<meta name="description" content="Eco-conscious private charter safaris from Nairobi Wilson Airport (HKNW) to the Maasai Mara, Serengeti, Kilimanjaro, Zanzibar, Bwindi & more. Call +254 727 492 489.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230d3b2a'/%3E%3Cpath d='M8 22c6-1 11-5 13-13-7 2-11 6-13 13z' fill='%23a3c96a'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--forest:#0a2e1e;--pine:#0d3b2a;--leaf:#2e7d32;--moss:#1e5a38;--lime:#a3c96a;--gold:#d9a441;--gold2:#e9b95c;--sand:#f6f1e6;--cream:#fffdf7;--ink:#122019;--muted:#5b6b60;--line:#e4ddca}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;color:var(--ink);background:var(--cream);line-height:1.6}
+h1,h2,h3{font-family:'Marcellus',serif;font-weight:400}
+img{max-width:100%;display:block}
+section{scroll-margin-top:80px}
+.container{max-width:1100px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.5rem;border-radius:999px;font-weight:600;border:none;cursor:pointer;font-family:'Outfit';text-decoration:none}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#241a05}
+.btn-green{background:var(--leaf);color:#fff}
+/* NAV */
+.nav{position:sticky;top:0;z-index:1000;background:var(--forest);box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.nav .container{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{color:#fff;font-family:'Marcellus',serif;font-size:1.15rem;text-decoration:none;display:flex;align-items:center;gap:.5rem}
+.nav-links{display:flex;gap:1.4rem;list-style:none;align-items:center}
+.nav-links a{color:#e8efe2;text-decoration:none;font-size:.95rem}
+.nav-links a:hover{color:var(--gold2)}
+.burger{display:none;background:none;border:none;color:#fff;font-size:1.6rem;cursor:pointer}
+/* HERO */
+.hero{position:relative;color:#fff;overflow:hidden}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,26,18,.65),rgba(7,26,18,.45) 50%,rgba(7,26,18,.85));z-index:-1}
+.hero-inner{padding:110px 0 80px;max-width:720px}
+.eyebrow{display:inline-block;font-size:.78rem;letter-spacing:3px;text-transform:uppercase;color:var(--lime);border:1px solid rgba(163,201,106,.4);padding:.4rem 1rem;border-radius:999px;margin-bottom:1rem}
+.hero h1{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.15}
+.hero h1 em{color:var(--gold2);font-style:normal}
+.hero p{margin:1rem 0 1.8rem;color:#e9f0e2;max-width:600px}
+.hero-cta{display:flex;gap:1rem;flex-wrap:wrap}
+/* SECTIONS */
+.sec{padding:70px 0}
+.alt{background:var(--sand)}
+.kicker{color:var(--leaf);font-size:.8rem;letter-spacing:3px;text-transform:uppercase;font-weight:600;margin-bottom:.5rem}
+.sec h2{font-size:clamp(1.6rem,3vw,2.2rem);color:var(--forest)}
+.sec-head p{color:var(--muted);margin-top:.6rem;max-width:640px}
+/* FINDER */
+.finder-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:1.6rem;align-items:start;margin-top:2rem}
+.search-box{display:flex;align-items:center;gap:.6rem;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:.8rem 1rem}
+.search-box input{border:none;outline:none;flex:1;font-size:1rem;font-family:'Outfit';background:transparent}
+.sug{position:absolute;top:100%;left:0;right:0;background:#fff;border-radius:12px;box-shadow:0 16px 36px rgba(10,46,30,.25);list-style:none;z-index:80;overflow:hidden;margin-top:6px}
+.sug li{padding:.7rem 1rem;cursor:pointer;display:flex;justify-content:space-between;gap:.8rem}
+.sug li:hover,.sug li.hl{background:#f2f7ec}
+.sug small{color:var(--muted)}
+.search-wrap{position:relative}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 1.4rem}
+.chip{background:#fff;border:1.4px solid var(--line);border-radius:999px;padding:.45rem .9rem;font-size:.83rem;cursor:pointer;font-family:'Outfit'}
+.chip:hover{border-color:var(--leaf);color:var(--leaf)}
+.flabel{font-size:.72rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:600;display:block;margin:.7rem 0 .25rem}
+.fsel{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:.7rem .8rem;font-family:'Outfit';font-size:.95rem;background:#fff}
+.result-card{background:linear-gradient(150deg,var(--pine),var(--forest));color:#eef3df;border-radius:18px;padding:1.5rem}
+.result-card h3{color:var(--gold2);font-size:1.4rem}
+.rc-strip{font-size:.9rem;color:#cfe0c4}
+.rc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin:1.1rem 0}
+.rc-stat{background:rgba(255,255,255,.08);border-radius:12px;padding:.6rem .4rem;text-align:center}
+.rc-stat b{display:block;color:#fff;font-size:1rem}
+.rc-stat span{font-size:.62rem;letter-spacing:1px;text-transform:uppercase;color:#b9cfae}
+.quote{margin-top:1.1rem;background:rgba(255,255,255,.07);border-radius:14px;padding:1rem}
+.qrow{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.qrow label{font-size:.65rem;letter-spacing:1px;text-transform:uppercase;color:#b9cfae;display:block;margin-bottom:.25rem}
+.qrow select,.qrow input{width:100%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:.5rem;font-family:'Outfit'}
+.qrow option{color:var(--ink)}
+.qtrip{display:flex;gap:.5rem;margin:.8rem 0}
+.qtrip button{flex:1;background:transparent;border:1.4px solid rgba(255,255,255,.3);color:#cfe0c4;border-radius:999px;padding:.45rem;cursor:pointer;font-family:'Outfit';font-size:.85rem}
+.qtrip button.active{background:var(--gold);color:#241a05;border-color:var(--gold);font-weight:600}
+.qres{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.qres div{background:rgba(255,255,255,.08);border-radius:10px;padding:.5rem .3rem;text-align:center}
+.qres span{display:block;font-size:.6rem;letter-spacing:1px;text-transform:uppercase;color:#b9cfae}
+.qres b{color:var(--gold2)}
+.qnote{font-size:.7rem;color:#9fb892;margin-top:.7rem}
+#map{height:480px;width:100%;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.map-note{display:grid;place-items:center;height:480px;background:linear-gradient(150deg,var(--pine),var(--forest));color:#cfe0c4;border-radius:18px;text-align:center;padding:1rem}
+.route-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;margin-top:1.6rem}
+.route-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem;cursor:pointer;transition:.2s}
+.route-card:hover{border-color:var(--lime);transform:translateY(-3px)}
+.route-card b{font-family:'Marcellus',serif;color:var(--forest);font-weight:400}
+.route-card .rcm{color:var(--leaf);font-size:.8rem;font-weight:600;margin:.3rem 0}
+.route-card p{font-size:.83rem;color:var(--muted)}
+/* GALLERY */
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;margin-top:2rem}
+.gal{position:relative;border-radius:16px;overflow:hidden;background:var(--pine);min-height:220px}
+.gal img{width:100%;height:230px;object-fit:cover}
+.gal .ph{display:grid;place-items:center;font-size:56px;height:230px;background:linear-gradient(135deg,var(--pine),var(--moss))}
+.gal figcaption{position:absolute;inset:auto 0 0 0;padding:1.6rem 1rem .8rem;background:linear-gradient(transparent,rgba(7,26,18,.85));color:#f2f0e4;font-size:.88rem}
+.gal figcaption b{display:block;color:var(--gold2);font-family:'Marcellus',serif;font-weight:400}
+/* FLEET / ECO */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.2rem;margin-top:2rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:1.4rem}
+.card h3{color:var(--forest);margin-bottom:.4rem}
+.card ul{list-style:none;font-size:.9rem;margin-top:.6rem}
+.card li{padding:.25rem 0;color:var(--muted)}
+.card li::before{content:"✓ ";color:var(--leaf);font-weight:700}
+.eco{background:linear-gradient(160deg,var(--forest),var(--pine) 60%,var(--moss));color:#eef3df}
+.eco h2{color:#fff}
+.eco .sec-head p{color:#c9dcb8}
+.eco .card{background:rgba(255,255,255,.06);border-color:rgba(163,201,106,.25)}
+.eco .card h3{color:var(--gold2)}
+.eco .card p,.eco .card li{color:#cfe0c4}
+/* CONTACT */
+.contact-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:1.6rem;align-items:start;margin-top:2rem}
+.info-card{background:linear-gradient(160deg,var(--pine),var(--forest));color:#eef3df;border-radius:18px;padding:1.6rem}
+.info-card h3{color:var(--gold2);margin-bottom:.8rem}
+.info-row{display:flex;gap:.8rem;padding:.65rem 0;border-bottom:1px dashed rgba(255,255,255,.15);align-items:flex-start}
+.info-row:last-of-type{border:none}
+.info-row a{color:#fff;font-weight:600;text-decoration:none}
+.info-row span{display:block;font-size:.78rem;color:#b9cfae}
+.form-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:1.6rem}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.f-grid .full{grid-column:1/-1}
+.field label{display:block;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem;font-weight:600}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:.7rem .8rem;font-family:'Outfit';font-size:.95rem;background:var(--cream);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--leaf)}
+.form-actions{display:flex;gap:.7rem;margin-top:1.1rem;flex-wrap:wrap}
+/* FOOTER */
+footer.site{background:var(--forest);color:#b9cfae;padding:56px 0 28px}
+.foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:2rem;margin-bottom:2rem}
+footer.site h4{color:#fff;font-family:'Marcellus',serif;font-weight:400;margin-bottom:.7rem}
+footer.site ul{list-style:none}
+footer.site li{padding:.25rem 0;font-size:.9rem}
+footer.site a{color:#b9cfae;text-decoration:none}
+footer.site a:hover{color:var(--gold2)}
+.foot-contact a{display:block;color:#fff;font-weight:600;margin:.2rem 0}
+.foot-contact small{color:#9fb892}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:1.1rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.78rem;color:#8ea888}
+/* FLOATING */
+.fab{position:fixed;bottom:20px;right:20px;z-index:900;width:54px;height:54px;border-radius:50%;background:#25d366;display:grid;place-items:center;color:#fff;font-size:1.4rem;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+/* RESPONSIVE */
+@media(max-width:900px){.finder-grid,.contact-grid{grid-template-columns:1fr}#map,.map-note{height:360px}.rc-stats{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){
+.nav-links{position:absolute;top:62px;left:0;right:0;background:var(--forest);flex-direction:column;align-items:flex-start;padding:1rem 1.3rem 1.4rem;gap:.5rem;display:none}
+.nav-links.open{display:flex}
+.burger{display:block}
+.f-grid,.qrow{grid-template-columns:1fr}
+.foot-grid{grid-template-columns:1fr}
+.hero-inner{padding:80px 0 60px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="container">
+    <a class="brand" href="#home">🌿 Green Charter Safaris</a>
+    <button class="burger" id="burger" aria-label="Menu">☰</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#destinations">Destinations</a></li>
+      <li><a href="#wild">Wildlife</a></li>
+      <li><a href="#fleet">Fleet</a></li>
+      <li><a href="#eco">Eco Pledge</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a class="btn btn-gold" style="padding:.5rem 1.1rem" href="#contact">Book a Flight</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="home">
+  <img class="bg" src="https://commons.wikimedia.org/wiki/Special:FilePath/Family%20of%20elephants%20walking%20with%20Mount%20Kilimanjaro%20in%20the%20background%2C%20Amboseli%20National%20Park%2C%20Kenya.jpg?width=1600" alt="Kilimanjaro behind elephants in Amboseli">
+  <div class="container hero-inner">
+    <span class="eyebrow">Karibu · Welcome aboard</span>
+    <h1>Fly the wild,<br>the <em>green</em> way.</h1>
+    <p>Private charter safaris across Kenya, Tanzania, Uganda &amp; Rwanda — from Nairobi Wilson Airport to the Mara's great plains, Kilimanjaro's snows and the spice-scented coast.</p>
+    <div class="hero-cta">
+      <a class="btn btn-gold" href="#contact">Plan My Charter</a>
+      <a class="btn btn-green" href="#destinations">Explore Routings</a>
+    </div>
+  </div>
+</header>
+
+<!-- DESTINATION FINDER -->
+<section class="sec" id="destinations">
+  <div class="container">
+    <div class="sec-head">
+      <p class="kicker">Destination finder</p>
+      <h2>Where to? Your routing, mapped &amp; priced.</h2>
+      <p>Choose your departure airstrip and destination — the map draws your flight line, and an instant price estimate appears.</p>
+    </div>
+    <div class="finder-grid">
+      <div>
+        <div class="search-wrap">
+          <div class="search-box">
+            <span>🔍</span>
+            <input id="destSearch" type="text" placeholder="Search a destination — e.g. Serengeti…" autocomplete="off" aria-label="Search destination">
+          </div>
+          <ul class="sug" id="sug" hidden></ul>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="result-card" id="resultCard">
+          <p class="rc-strip" id="rIntro">Pick a departure and destination to begin.</p>
+          <h3 id="rName">Your routing</h3>
+          <p class="rc-strip" id="rStrip">Every route starts where you choose.</p>
+          <div class="rc-stats">
+            <div class="rc-stat"><b id="rKm">—</b><span>Distance</span></div>
+            <div class="rc-stat"><b id="rTime">—</b><span>Flight time</span></div>
+            <div class="rc-stat"><b id="rFrom">—</b><span>Departure</span></div>
+            <div class="rc-stat"><b id="rTo">—</b><span>Arrival strip</span></div>
+          </div>
+          <div class="quote">
+            <div class="qrow">
+              <div>
+                <label for="q-dep">Departure airstrip</label>
+                <select id="q-dep"></select>
+              </div>
+              <div>
+                <label for="q-plane">Aircraft</label>
+                <select id="q-plane">
+                  <option value="caravan">Cessna 208B Grand Caravan (12 seats)</option>
+                  <option value="c206">Cessna 206 Stationair (5 seats)</option>
+                  <option value="kingair">Beechcraft King Air 200 (9 seats)</option>
+                </select>
+              </div>
+            </div>
+            <div class="qrow" style="margin-top:.7rem">
+              <div>
+                <label for="q-pax">Passengers</label>
+                <input id="q-pax" type="number" min="1" value="4">
+              </div>
+              <div>
+                <label>&nbsp;</label>
+                <div class="qtrip" role="group">
+                  <button type="button" class="active" data-trip="oneway">One way</button>
+                  <button type="button" data-trip="return">Return</button>
+                </div>
+              </div>
+            </div>
+            <div class="qres">
+              <div><span>Charter total</span><b id="q-total">—</b></div>
+              <div><span>Per seat</span><b id="q-seat">—</b></div>
+              <div><span>Flight time</span><b id="q-hrs">—</b></div>
+            </div>
+            <p class="qnote">Indicative USD estimate for the whole aircraft, incl. fuel &amp; crew. Excludes park fees, landing fees &amp; taxes (±15%). Rates are editable placeholders — request a firm quote below.</p>
+          </div>
+          <a class="btn btn-gold" id="rEnquire" href="#contact" style="width:100%;justify-content:center;margin-top:1rem">Request this charter →</a>
+        </div>
+      </div>
+      <div>
+        <div class="map-note" id="mapNote">
+          <div>
+            <div style="font-size:42px">🗺️</div>
+            <p>Choose a departure &amp; destination —<br><b>your map pops up right here</b><br>with the flight line.</p>
+          </div>
+        </div>
+        <div id="map" style="display:none" role="application" aria-label="Route map"></div>
+      </div>
+    </div>
+    <h3 style="margin-top:2.4rem;color:var(--forest)">Popular routings</h3>
+    <div class="route-grid" id="routeGrid"></div>
+  </div>
+</section>
+
+<!-- WILDLIFE -->
+<section class="sec alt" id="wild">
+  <div class="container">
+    <div class="sec-head">
+      <p class="kicker">Out of our windows</p>
+      <h2>Kilimanjaro over your wingtip</h2>
+      <p>Elephant families, giraffe herds and antelope grazing on the green skirts of the mountain — from Amboseli to the Serengeti.</p>
+    </div>
+    <div class="gal-grid">
+      <figure class="gal">
+        <img loading="lazy" alt="Giraffe in front of Mount Kilimanjaro, Amboseli" src="https://commons.wikimedia.org/wiki/Special:FilePath/Giraffa%20camelopardalis%2C%20individual%20standing%2C%20in%20front%20of%20Mount%20Kilimanjaro%2C%20Amboseli%20National%20Park%2C%20Kenya.jpg?width=1200">
+        <div class="ph">🦒</div>
+        <figcaption><b>Giraffes beneath Kilimanjaro</b>Amboseli · Kenya</figcaption>
+      </figure>
+      <figure class="gal">
+        <img loading="lazy" alt="Elephant family in Amboseli with Kilimanjaro behind" src="https://commons.wikimedia.org/wiki/Special:FilePath/Elephant%20Family%20in%20Amboseli%20National%20Park%2C%20Kenya.jpg?width=1200">
+        <div class="ph">🐘</div>
+        <figcaption><b>Elephant families</b>The great tuskers of the mountain plains</figcaption>
+      </figure>
+      <figure class="gal">
+        <div class="ph">🦓</div>
+        <figcaption><b>Zebra &amp; wildebeest herds</b>Maasai Mara · Migration season</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- FLEET -->
+<section class="sec" id="fleet">
+  <div class="container">
+    <div class="sec-head">
+      <p class="kicker">Our fleet</p>
+      <h2>Small planes, big country</h2>
+      <p>Sturdy, proven bush aircraft flown by licensed Kenyan captains who know every strip by name.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <h3>✈ Cessna 208B Grand Caravan EX</h3>
+        <p style="color:var(--muted);font-size:.9rem">The bush workhorse — gravel, grass &amp; high-altitude strips.</p>
+        <ul><li>12 seats</li><li>≈ 300 km/h cruise</li><li>Ideal for Mara · Serengeti · Turkana</li><li>Oversize viewing windows</li></ul>
+      </div>
+      <div class="card">
+        <h3>✈ Cessna 206 Stationair</h3>
+        <p style="color:var(--muted);font-size:.9rem">The agile classic — short strips &amp; private camps.</p>
+        <ul><li>4–5 seats</li><li>≈ 250 km/h cruise</li><li>Photo &amp; survey flights</li><li>Quick intimate getaways</li></ul>
+      </div>
+      <div class="card">
+        <h3>✈ Beechcraft King Air 200</h3>
+        <p style="color:var(--muted);font-size:.9rem">The regional cruiser — Uganda, Rwanda &amp; coast hops.</p>
+        <ul><li>8–9 seats</li><li>≈ 400 km/h cruise</li><li>Pressurized comfort</li><li>Executive day returns</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ECO -->
+<section class="sec eco" id="eco">
+  <div class="container">
+    <div class="sec-head">
+      <p class="kicker" style="color:var(--lime)">The Green Pledge</p>
+      <h2>Fly green. Land lighter.</h2>
+      <p>Every Green Charter Safaris flight carries these commitments:</p>
+    </div>
+    <div class="cards">
+      <div class="card"><h3>100% carbon offset</h3><p>Every tonne of CO₂ offset through verified African reforestation &amp; clean-cookstove projects.</p></div>
+      <div class="card"><h3>A tree per traveller</h3><p>An indigenous seedling funded for every guest flown, from Amboseli-community nurseries.</p></div>
+      <div class="card"><h3>Wildlife-first flying</h3><p>Minimum altitudes over parks, no low passes over herds, quiet approaches near breeding grounds.</p></div>
+      <div class="card"><h3>Local first</h3><p>Kenyan pilots and crew, and at-cost support flights for rangers, vets and conservancies.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="sec" id="contact">
+  <div class="container">
+    <div class="sec-head">
+      <p class="kicker">Book &amp; reach us</p>
+      <h2>Karibu aboard — let's plan your charter</h2>
+      <p>Email, call or send the form — we reply within one business day.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="info-card">
+        <h3>Direct lines</h3>
+        <div class="info-row"><span style="font-size:1.2rem">✉</span><div><a href="mailto:fly@greenchartersafaris.co.ke">fly@greenchartersafaris.co.ke</a><span>Bookings, quotes &amp; enquiries</span></div></div>
+        <div class="info-row"><span style="font-size:1.2rem">📞</span><div><a href="tel:+254727492489">+254 727 492 489</a><span>Call or WhatsApp · 24/7 dispatch</span></div></div>
+        <div class="info-row"><span style="font-size:1.2rem">📍</span><div><span style="color:#fff;font-weight:600">Nairobi Wilson Airport (HKNW)</span><span>Lang'ata Road, Nairobi, Kenya · Hangar 5</span></div></div>
+        <div class="info-row"><span style="font-size:1.2rem">🕒</span><div><span style="color:#fff;font-weight:600">06:00 – 19:00 EAT, daily</span><span>After-hours &amp; medevac on request</span></div></div>
+      </div>
+      <form class="form-card" id="bookForm">
+        <h3 style="color:var(--forest);margin-bottom:.8rem">Charter enquiry</h3>
+        <div class="f-grid">
+          <div class="field full"><label for="f-dest">Destination</label><select id="f-dest"><option value="">Not sure / multiple stops</option></select></div>
+          <div class="field"><label for="f-dep">Departure airstrip</label><select id="f-dep"></select></div>
+          <div class="field"><label for="f-date">Travel date</label><input id="f-date" type="date"></div>
+          <div class="field"><label for="f-name">Full name *</label><input id="f-name" required></div>
+          <div class="field"><label for="f-email">Email *</label><input id="f-email" type="email" required></div>
+          <div class="field"><label for="f-phone">Phone / WhatsApp</label><input id="f-phone" type="tel" placeholder="+254 …"></div>
+          <div class="field"><label for="f-pax">Passengers</label><input id="f-pax" type="number" min="1" max="12" placeholder="2"></div>
+          <div class="field full"><label for="f-notes">Notes</label><textarea id="f-notes" rows="3" placeholder="Luggage, lodge names, special occasions…"></textarea></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-gold" type="submit">Send by Email ✉</button>
+          <a class="btn btn-green" id="waLink" target="_blank" rel="noopener" href="#">Send via WhatsApp</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer class="site">
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <h4>Green Charter Safaris</h4>
+        <p style="font-size:.9rem;max-width:320px">Private, eco-conscious air safaris across Kenya, Tanzania, Uganda &amp; Rwanda. Fly the wild, the green way.</p>
+      </div>
+      <div>
+        <h4>Quick links</h4>
+        <ul>
+          <li><a href="#destinations">Destination finder</a></li>
+          <li><a href="#fleet">Our fleet</a></li>
+          <li><a href="#eco">Eco pledge</a></li>
+          <li><a href="#contact">Book a charter</a></li>
+        </ul>
+      </div>
+      <div class="foot-contact">
+        <h4>Contact us</h4>
+        <a href="mailto:fly@greenchartersafaris.co.ke">✉ fly@greenchartersafaris.co.ke</a>
+        <a href="tel:+254727492489">📞 +254 727 492 489</a>
+        <small style="display:block;margin-top:.3rem">📍 Nairobi Wilson Airport (HKNW)<br>Hangar 5, Lang'ata Road, Nairobi, Kenya<br>Open 06:00 – 19:00 EAT · 24/7 dispatch</small>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year"></span> Green Charter Safaris — Nairobi, Kenya. Imagery: Wikimedia Commons (free licences).</span>
+      <span>Built green 🌿 · #FlyGreenCharter</span>
+    </div>
+  </div>
+</footer>
+
+<a class="fab" id="waFab" href="https://wa.me/254727492489" target="_blank" rel="noopener" aria-label="WhatsApp us">💬</a>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ===== DATA ===== */
+const ORIGINS = [
+  {id:'wilson',  name:'Nairobi Wilson (HKNW)',   lat:-1.3217, lng:36.8122},
+  {id:'jkia',    name:'Nairobi JKIA (HKJK)',     lat:-1.3192, lng:36.9278},
+  {id:'ukunda',  name:'Diani / Ukunda (HKUK)',   lat:-4.2960, lng:39.5870},
+  {id:'malindi', name:'Malindi (HKML)',          lat:-3.2354, lng:40.1019},
+  {id:'nanyuki', name:'Nanyuki (HKNY)',          lat: 0.0493, lng:37.0283},
+  {id:'arusha',  name:'Arusha (HTAR)',           lat:-3.3706, lng:36.6292}
+];
+const DESTS = [
+  {name:'Maasai Mara',      country:'Kenya',    strip:'Keekorok Airstrip',        lat:-1.414, lng:35.249},
+  {name:'Amboseli',         country:'Kenya',    strip:'Amboseli Airstrip',        lat:-2.649, lng:37.240},
+  {name:'Samburu',          country:'Kenya',    strip:'Kalama Airstrip',          lat: 0.980, lng:37.280},
+  {name:'Tsavo East',       country:'Kenya',    strip:'Voi Airstrip',             lat:-3.400, lng:38.560},
+  {name:'Lake Naivasha',    country:'Kenya',    strip:'Oserian Airstrip',         lat:-0.750, lng:36.400},
+  {name:'Lake Nakuru',      country:'Kenya',    strip:'Naishi Airstrip',          lat:-0.300, lng:36.060},
+  {name:'Nanyuki / Mt Kenya',country:'Kenya',   strip:'Nanyuki Airstrip',         lat: 0.030, lng:37.070},
+  {name:'Meru',             country:'Kenya',    strip:'Mulika Airstrip',          lat: 0.040, lng:38.180},
+  {name:'Diani Beach',      country:'Kenya',    strip:'Ukunda Airstrip',          lat:-4.280, lng:39.590},
+  {name:'Lamu',             country:'Kenya',    strip:'Manda Airstrip',           lat:-2.260, lng:40.900},
+  {name:'Lake Turkana',     country:'Kenya',    strip:'Lodwar Airport',           lat: 3.120, lng:35.610},
+  {name:'Kilimanjaro (JRO)',country:'Tanzania', strip:'Kilimanjaro Intl',         lat:-3.430, lng:37.070},
+  {name:'Arusha',           country:'Tanzania', strip:'Arusha Airport',           lat:-3.370, lng:36.630},
+  {name:'Serengeti',        country:'Tanzania', strip:'Seronera Airstrip',        lat:-2.440, lng:34.860},
+  {name:'Ngorongoro',       country:'Tanzania', strip:'Lake Manyara Airstrip',    lat:-3.600, lng:35.800},
+  {name:'Tarangire',        country:'Tanzania', strip:'Tarangire Airstrip',       lat:-3.850, lng:36.020},
+  {name:'Zanzibar',         country:'Tanzania', strip:'Abeid Amani Karume Intl',  lat:-6.220, lng:39.220},
+  {name:'Dar es Salaam',    country:'Tanzania', strip:'Julius Nyerere Intl',      lat:-6.880, lng:39.200},
+  {name:'Ruaha',            country:'Tanzania', strip:'Msembe Airstrip',          lat:-7.750, lng:34.840},
+  {name:'Entebbe',          country:'Uganda',   strip:'Entebbe Intl (EBB)',       lat: 0.040, lng:32.190},
+  {name:'Bwindi (Gorillas)',country:'Uganda',   strip:'Kihihi Airstrip',          lat:-0.920, lng:29.700},
+  {name:'Murchison Falls',  country:'Uganda',   strip:'Pakuba Airstrip',          lat: 2.210, lng:31.680},
+  {name:'Kidepo Valley',    country:'Uganda',   strip:'Apoka Airstrip',           lat: 3.830, lng:33.940},
+  {name:'Kigali',           country:'Rwanda',   strip:'Kigali Intl (KGL)',        lat:-1.970, lng:30.140}
+];
+const POPULAR = ['Maasai Mara','Serengeti','Zanzibar','Amboseli','Kilimanjaro (JRO)','Diani Beach','Bwindi (Gorillas)','Kigali'];
+const RATES = { caravan:{rate:600,seats:12,min:1}, c206:{rate:360,seats:5,min:1}, kingair:{rate:950,seats:9,min:1.5} };
+const EMAIL='fly@greenchartersafaris.co.ke', PHONE='+254727492489';
+const $=s=>document.querySelector(s);
+
+/* ===== HELPERS ===== */
+function hav(a,b){const R=6371,t=x=>x*Math.PI/180;const h=Math.sin(t(b.lat-a.lat)/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(t(b.lng-a.lng)/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(h)));}
+function estMinutes(km){return Math.max(20,Math.round((15+km/300*60)/5)*5);}
+function fmt(m){return m<60?'≈ '+m+' min':'≈ '+Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' m';}
+function money(n){return '$'+n.toLocaleString();}
+function origin(){return ORIGINS.find(o=>o.id===$('#q-dep').value)||ORIGINS[0];}
+
+/* ===== FILL SELECTS ===== */
+ORIGINS.forEach(o=>{$('#q-dep').insertAdjacentHTML('beforeend',`<option value="${o.id}">${o.name}</option>`);$('#f-dep').insertAdjacentHTML('beforeend',`<option>${o.name}</option>`);});
+DESTS.forEach(d=>$('#f-dest').insertAdjacentHTML('beforeend',`<option>${d.name} — ${d.country}</option>`));
+$('#chips').innerHTML=POPULAR.map(n=>`<button class="chip" data-n="${n}">${n}</button>`).join('');
+
+/* ===== MAP (created on first use, guaranteed) ===== */
+let map=null,fromMk=null,toMk=null,line=null;
+function ensureMap(){
+  if(map) return;
+  $('#mapNote').style.display='none';
+  const m=$('#map'); m.style.display='block';
+  map=L.map(m,{scrollWheelZoom:false}).setView([-2.8,35.2],6);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  setTimeout(()=>map.invalidateSize(),150);
+}
+
+/* ===== MAIN ACTION: select destination ===== */
+function selectDest(name){
+  const d=DESTS.find(x=>x.name===name); if(!d) return;
+  ensureMap();
+  const o=origin(), km=hav(o,d), mins=estMinutes(km);
+  $('#rName').textContent=o.name.split(' (')[0]+' → '+d.name;
+  $('#rStrip').textContent=`${d.strip} · ${d.country}`;
+  $('#rKm').textContent=km.toLocaleString()+' km';
+  $('#rTime').textContent=fmt(mins);
+  $('#rFrom').textContent=o.name.match(/\(([^)]+)\)/)?.[1]||'—';
+  $('#rTo').textContent=d.strip;
+  if(toMk) map.removeLayer(toMk); if(line) map.removeLayer(line);
+  if(!fromMk){fromMk=L.marker([o.lat,o.lng]).addTo(map).bindPopup('<b>'+o.name+'</b><br>Your departure airstrip');}
+  fromMk.setLatLng([o.lat,o.lng]);
+  toMk=L.marker([d.lat,d.lng]).addTo(map);
+  line=L.polyline([[o.lat,o.lng],[d.lat,d.lng]],{color:'#d9a441',weight:3,dashArray:'2 9'}).addTo(map);
+  map.fitBounds(L.latLngBounds([[o.lat,o.lng],[d.lat,d.lng]]).pad(0.3));
+  toMk.bindPopup(`<b>${d.name}</b><br>${d.country} · ${d.strip}<br>${o.name.split(' (')[0]} → ${d.name}: ${km} km · ${fmt(mins)}`).openPopup();
+  const fo=[...$('#f-dest').options].find(op=>op.value.startsWith(d.name+' —')); if(fo)$('#f-dest').value=fo.value;
+  const fd=[...$('#f-dep').options].find(op=>op.value===o.name); if(fd)$('#f-dep').value=o.name;
+  calcQuote();
+}
+
+/* ===== QUOTE ===== */
+function calcQuote(){
+  const dName=$('#rName').textContent;
+  if(dName==='Your routing'||!dName.includes('→')){return;}
+  const d=DESTS.find(x=>dName.endsWith(x.name)); if(!d) return;
+  const p=RATES[$('#q-plane').value], o=origin(), legs=$('#qtrip1')?1:1;
+  const legsN=document.querySelector('.qtrip button.active').dataset.trip==='return'?2:1;
+  const pax=Math.min(Math.max(1,+$('#q-pax').value||1),p.seats);
+  const mins=estMinutes(hav(o,d))*legsN;
+  const hrs=Math.max(p.min*legsN,Math.ceil(mins/30)/2);
+  const total=Math.round(p.rate*hrs);
+  $('#q-total').textContent=money(total);
+  $('#q-seat').textContent=money(Math.round(total/pax));
+  $('#q-hrs').textContent=hrs+' h'+(legsN===2?' rt':'');
+  $('#q-pax').max=p.seats;
+  updateWa();
+}
+
+/* ===== SEARCH ===== */
+const inp=$('#destSearch'), sug=$('#sug');
+inp.addEventListener('input',()=>{
+  const q=inp.value.trim().toLowerCase();
+  if(!q){sug.hidden=true;return;}
+  const hits=DESTS.filter(d=>(d.name+' '+d.country).toLowerCase().includes(q)).slice(0,6);
+  if(!hits.length){sug.hidden=true;return;}
+  sug.innerHTML=hits.map(d=>`<li data-n="${d.name}"><b>${d.name}</b><small>${d.country}</small></li>`).join('');
+  sug.hidden=false;
+});
+sug.addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(!li)return;inp.value=li.dataset.n;sug.hidden=true;selectDest(li.dataset.n);});
+document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))sug.hidden=true;});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){inp.value='';selectDest(b.dataset.n);}});
+$('#routeGrid').innerHTML=ORIGINS.length&&POPULAR.map(n=>{const d=DESTS.find(x=>x.name===n),o=ORIGINS[0],km=hav(o,d);return `<div class="route-card" data-n="${n}"><b>Wilson → ${n}</b><div class="rcm">✈ ${fmt(estMinutes(km))} · ↔ ${km.toLocaleString()} km</div><p>${d.strip} · ${d.country}</p></div>`;}).join('');
+$('#routeGrid').addEventListener('click',e=>{const c=e.target.closest('.route-card');if(c)selectDest(c.dataset.n);});
+$('#q-dep').addEventListener('change',()=>{const cur=$('#rName').textContent;if(cur.includes('→'))selectDest(cur.split('→ ')[1]);});
+$('#q-plane').addEventListener('change',calcQuote);
+$('#q-pax').addEventListener('input',calcQuote);
+document.querySelectorAll('.qtrip button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.qtrip button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');calcQuote();
+}));
+
+/* ===== FORM / WHATSAPP ===== */
+function updateWa(){
+  const msg=`Hello Green Charter Safaris! Charter enquiry: ${$('#f-dep').value||'Nairobi Wilson'} → ${$('#f-dest').value||'(TBD)'}, ${$('#f-date').value||'flexible dates'}, ${$('#q-pax').value||'?'} passenger(s).`+
+  ($('#q-total').textContent!=='—'?` Indicative estimate: ${$('#q-total').textContent} USD.`:'');
+  $('#waLink').href=`https://wa.me/${PHONE.replace('+','')}?text=${encodeURIComponent(msg)}`;
+  $('#waFab').href=$('#waLink').href;
+}
+['f-dest','f-dep','f-date','q-pax'].forEach(id=>$('#'+id).addEventListener('change',updateWa));
+updateWa();
+$('#bookForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=id=>$('#'+id).value.trim();
+  const body=['Name: '+v('f-name'),'Email: '+v('f-email'),'Phone: '+(v('f-phone')||'—'),
+  'Route: '+v('f-dep')+' → '+(v('f-dest')||'TBD'),'Date: '+(v('f-date')||'flexible'),
+  'Passengers: '+(v('f-pax')||'—'),'Estimate: '+($('#q-total').textContent!=='—'?$('#q-total').textContent+' USD':'n/a'),
+  'Notes: '+(v('f-notes')||'—')].join('\n');
+  location.href=`mailto:${EMAIL}?subject=${encodeURIComponent('Charter enquiry — '+(v('f-dest')||'East Africa'))}&body=${encodeURIComponent(body)}`;
+});
+
+/* ===== NAV ===== */
+$('#burger').addEventListener('click',()=>$('#navLinks').classList.toggle('open'));
+document.querySelectorAll('#navLinks a').forEach(a=>a.addEventListener('click',()=>$('#navLinks').classList.remove('open')));
+$('#year').textContent=new Date().getFullYear();
+</script>
+</body>
+  </html>
